@@ -18,6 +18,14 @@ All notable changes to EzGenerators are recorded here. The format follows
 - Refresh GitHub Pages styling and navigation to match the EzRTP documentation.
 - Update listing guidance and installation examples for the standalone Paper plugin.
 
+- Cache WorldGuard lookup methods and use player-specific nearby queries during generation.
+
+### Fixed
+
+- Reject invalid scope bounds and incomplete mine regions instead of allowing unintended world-wide generation.
+- Respect disabled generator types when mine profiles are configured.
+- Ignore non-block and air materials in generator and mine profiles.
+
 ## [1.0.1]
 
 ### Added

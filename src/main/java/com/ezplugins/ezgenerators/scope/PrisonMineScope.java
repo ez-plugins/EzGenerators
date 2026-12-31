@@ -27,6 +27,7 @@ public final class PrisonMineScope {
     private final List<CuboidBounds> bounds;
     private final WorldGuardScope worldGuardScope;
     private final boolean hasRestrictions;
+    private final boolean boundsConfigured;
     private final Logger logger;
     private final boolean debugEnabled;
 
@@ -35,6 +36,7 @@ public final class PrisonMineScope {
                             List<CuboidBounds> bounds,
                             WorldGuardScope worldGuardScope,
                             boolean hasRestrictions,
+                            boolean boundsConfigured,
                             Logger logger,
                             boolean debugEnabled) {
         this.worlds = worlds;
@@ -42,6 +44,7 @@ public final class PrisonMineScope {
         this.bounds = bounds;
         this.worldGuardScope = worldGuardScope;
         this.hasRestrictions = hasRestrictions;
+        this.boundsConfigured = boundsConfigured;
         this.logger = logger;
         this.debugEnabled = debugEnabled;
     }
@@ -49,7 +52,7 @@ public final class PrisonMineScope {
     public static PrisonMineScope fromConfig(FileConfiguration config, Logger logger, boolean debugEnabled) {
         ConfigurationSection section = config.getConfigurationSection("prison-mine-scope");
         if (section == null) {
-            return new PrisonMineScope(Set.of(), Set.of(), List.of(), null, false, logger, debugEnabled);
+            return new PrisonMineScope(Set.of(), Set.of(), List.of(), null, false, false, logger, debugEnabled);
         }
 
         Set<String> worlds = section.getStringList("worlds").stream()
@@ -67,7 +70,9 @@ public final class PrisonMineScope {
 
         List<CuboidBounds> bounds = parseBounds(section, logger);
 
-        boolean hasRestrictions = !(worlds.isEmpty() && regionIds.isEmpty() && bounds.isEmpty());
+        boolean boundsConfigured = section.contains("bounds")
+                && (!section.isList("bounds") || !section.getList("bounds", List.of()).isEmpty());
+        boolean hasRestrictions = !(worlds.isEmpty() && regionIds.isEmpty() && !boundsConfigured);
         WorldGuardScope worldGuardScope = null;
         if (!regionIds.isEmpty()) {
             worldGuardScope = WorldGuardScope.create(logger, debugEnabled);
@@ -82,6 +87,7 @@ public final class PrisonMineScope {
             Collections.unmodifiableList(bounds),
             worldGuardScope,
             hasRestrictions,
+            boundsConfigured,
             logger,
             debugEnabled
         );
@@ -97,7 +103,7 @@ public final class PrisonMineScope {
             return false;
         }
 
-        boolean requiresRegionCheck = !regionIds.isEmpty() || !bounds.isEmpty();
+        boolean requiresRegionCheck = !regionIds.isEmpty() || boundsConfigured;
         if (!requiresRegionCheck) {
             return true;
         }
@@ -205,36 +211,39 @@ public final class PrisonMineScope {
         private final Object regionContainer;
         private final Method adaptMethod;
         private final Method blockVectorAtMethod;
+        private final Method containerGet;
+        private final Method applicableIds;
         private final Logger logger;
         private final boolean debugEnabled;
 
-        private WorldGuardScope(Object regionContainer,
-                                Method adaptMethod,
-                                Method blockVectorAtMethod,
-                                Logger logger,
-                                boolean debugEnabled) {
+        private WorldGuardScope(Object regionContainer, Method adaptMethod, Method blockVectorAtMethod,
+                                Method containerGet, Method applicableIds, Logger logger, boolean debugEnabled) {
             this.regionContainer = regionContainer;
             this.adaptMethod = adaptMethod;
             this.blockVectorAtMethod = blockVectorAtMethod;
+            this.containerGet = containerGet;
+            this.applicableIds = applicableIds;
             this.logger = logger;
             this.debugEnabled = debugEnabled;
         }
 
         private static WorldGuardScope create(Logger logger, boolean debugEnabled) {
             Plugin plugin = Bukkit.getPluginManager().getPlugin("WorldGuard");
-            if (plugin == null || !plugin.isEnabled()) {
-                return null;
-            }
+            if (plugin == null || !plugin.isEnabled()) return null;
             try {
                 Class<?> worldGuardClass = Class.forName("com.sk89q.worldguard.WorldGuard");
                 Object worldGuard = worldGuardClass.getMethod("getInstance").invoke(null);
                 Object platform = worldGuardClass.getMethod("getPlatform").invoke(worldGuard);
-                Object regionContainer = platform.getClass().getMethod("getRegionContainer").invoke(platform);
-                Class<?> bukkitAdapterClass = Class.forName("com.sk89q.worldedit.bukkit.BukkitAdapter");
-                Method adaptMethod = bukkitAdapterClass.getMethod("adapt", World.class);
-                Class<?> blockVectorClass = Class.forName("com.sk89q.worldedit.math.BlockVector3");
-                Method blockVectorAtMethod = blockVectorClass.getMethod("at", int.class, int.class, int.class);
-                return new WorldGuardScope(regionContainer, adaptMethod, blockVectorAtMethod, logger, debugEnabled);
+                Object container = platform.getClass().getMethod("getRegionContainer").invoke(platform);
+                Class<?> adapter = Class.forName("com.sk89q.worldedit.bukkit.BukkitAdapter");
+                Method adapt = adapter.getMethod("adapt", World.class);
+                Class<?> vector = Class.forName("com.sk89q.worldedit.math.BlockVector3");
+                Method at = vector.getMethod("at", int.class, int.class, int.class);
+                Method get = Class.forName("com.sk89q.worldguard.protection.regions.RegionContainer")
+                        .getMethod("get", adapt.getReturnType());
+                Method ids = Class.forName("com.sk89q.worldguard.protection.managers.RegionManager")
+                        .getMethod("getApplicableRegionsIDs", vector);
+                return new WorldGuardScope(container, adapt, at, get, ids, logger, debugEnabled);
             } catch (Exception exception) {
                 logger.warning("[EzGenerators] Failed to initialize WorldGuard integration: " + exception.getMessage());
                 return null;
@@ -244,52 +253,15 @@ public final class PrisonMineScope {
         private boolean matches(Block block, Set<String> regionIds) {
             try {
                 Object world = adaptMethod.invoke(null, block.getWorld());
-                Method containerGet = findMethod(regionContainer.getClass(), "get", world.getClass());
-                if (containerGet == null) {
-                    debug("No RegionContainer#get method for world type " + world.getClass().getName());
-                    return false;
-                }
-                Object regionManager = containerGet.invoke(regionContainer, world);
-                if (regionManager == null) {
-                    return false;
-                }
-                Object blockVector = blockVectorAtMethod.invoke(null, block.getX(), block.getY(), block.getZ());
-                Method applicableMethod = findMethod(regionManager.getClass(), "getApplicableRegions", blockVector.getClass());
-                if (applicableMethod == null) {
-                    debug("No RegionManager#getApplicableRegions method available.");
-                    return false;
-                }
-                Object applicable = applicableMethod.invoke(regionManager, blockVector);
-                if (applicable == null) {
-                    return false;
-                }
-                Method regionIdsMethod = findNoArgMethod(applicable.getClass(), "getRegionIds");
-                if (regionIdsMethod != null) {
-                    Object ids = regionIdsMethod.invoke(applicable);
-                    if (ids instanceof Collection<?> collection) {
-                        return containsAnyIds(collection, regionIds);
-                    }
-                }
-                Method regionsMethod = findNoArgMethod(applicable.getClass(), "getRegions");
-                if (regionsMethod != null) {
-                    Object regions = regionsMethod.invoke(applicable);
-                    if (regions instanceof Collection<?> collection) {
-                        for (Object region : collection) {
-                            Method idMethod = findNoArgMethod(region.getClass(), "getId");
-                            if (idMethod == null) {
-                                continue;
-                            }
-                            Object idValue = idMethod.invoke(region);
-                            if (idValue instanceof String id && regionIds.contains(id.toLowerCase(Locale.ROOT))) {
-                                return true;
-                            }
-                        }
-                    }
-                }
+                Object manager = containerGet.invoke(regionContainer, world);
+                if (manager == null) return false;
+                Object vector = blockVectorAtMethod.invoke(null, block.getX(), block.getY(), block.getZ());
+                Object ids = applicableIds.invoke(manager, vector);
+                return ids instanceof Collection<?> collection && containsAnyIds(collection, regionIds);
             } catch (Exception exception) {
                 debug("WorldGuard region check failed: " + exception.getMessage());
+                return false;
             }
-            return false;
         }
 
         private boolean containsAnyIds(Collection<?> ids, Set<String> regionIds) {
@@ -307,24 +279,6 @@ public final class PrisonMineScope {
             }
         }
 
-        private static Method findMethod(Class<?> type, String name, Class<?> parameterType) {
-            for (Method method : type.getMethods()) {
-                if (!method.getName().equals(name) || method.getParameterCount() != 1) {
-                    continue;
-                }
-                if (method.getParameterTypes()[0].isAssignableFrom(parameterType)) {
-                    return method;
-                }
-            }
-            return null;
-        }
 
-        private static Method findNoArgMethod(Class<?> type, String name) {
-            try {
-                return type.getMethod(name);
-            } catch (NoSuchMethodException ignored) {
-                return null;
-            }
-        }
     }
 }

@@ -61,6 +61,6 @@ mines:
 
 ## Storage
 
-Player levels default to `player-generators.yml`. Enable MySQL in `mysql.yml` and configure its connection details to use a database. Restart after changing storage. Database failures prevent upgrades until player data loads successfully. Back up the database separately.
+Set `storage.type` to `file`, `sqlite` or `mysql` and restart. For file storage, also set `mysql.enabled` to false in `mysql.yml`. The legacy setting still selects MySQL when `storage.type` is file. Player levels default to `player-generators.yml`. Enable MySQL in `mysql.yml` and configure its connection details to use a database. Restart after changing storage. Database failures prevent upgrades until player data loads successfully. Back up the database separately.
 
 See [progression and integrations]({{ '/progression/' | relative_url }}) for storage, permissions, localization and purchase options.

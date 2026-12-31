@@ -35,9 +35,12 @@ public final class SmokeTest extends JavaPlugin {
             var service = manager.load(CobbleGeneratorUpgradeService.class);
             check(service != null && service.getMaxLevel() > 0, "service registered");
             verifyGui(plugin);
+            verifyPlaceholders(plugin);
+            verifyProgression(plugin);
             var world = Bukkit.getWorlds().get(0);
             var block = world.getSpawnLocation().clone().add(0, 100, 0).getBlock();
             verifyOwnershipModes(plugin, block);
+            verifyScopesAndDisabledTypes(plugin, block);
             UUID claimOwner = UUID.randomUUID();
             check(plugin.ownership().claim(block, claimOwner), "claim saved");
             try {
@@ -63,11 +66,143 @@ public final class SmokeTest extends JavaPlugin {
             check(access != null && access.has(account, 100), "economy adapter balance");
             check(access.withdraw(account, 100), "economy adapter withdrawal");
             check(Math.abs(economy.getBalance(account) - before) < 0.001, "balance restored");
+            var data = plugin.getPlayerGeneratorData();
+            data.setLevel(id, "basalt", 2);
+            data.setLevel(id, "obsidian", 3);
+            if (data instanceof com.ezplugins.ezgenerators.command.PlayerGeneratorDataFile file) file.reload();
+            data.unload(id);
+            data.load(id);
+            awaitRoundTrip(plugin, id, 0);
+        } catch (Throwable error) {
+            getLogger().log(java.util.logging.Level.SEVERE, "SMOKE TEST FAILED", error);
+        }
+    }
+    private void awaitRoundTrip(EzGeneratorsPlugin plugin, UUID id, int attempts) {
+        var data = plugin.getPlayerGeneratorData();
+        if (!data.isReady(id) && attempts < 200) {
+            Bukkit.getScheduler().runTaskLater(this, () -> awaitRoundTrip(plugin, id, attempts + 1), 1L);
+            return;
+        }
+        try {
+            check(data.isReady(id), "storage reload ready");
+            check(data.getLevel(id, "cobble") == 2, "cobble round trip");
+            check(data.getLevel(id, "basalt") == 2, "basalt round trip");
+            check(data.getLevel(id, "obsidian") == 3, "obsidian round trip");
             getLogger().info("SMOKE TEST PASSED");
         } catch (Throwable error) {
             getLogger().log(java.util.logging.Level.SEVERE, "SMOKE TEST FAILED", error);
         }
     }
+
+    private void verifyProgression(EzGeneratorsPlugin plugin) throws Exception {
+        var path = plugin.getDataFolder().toPath().resolve("progression.yml");
+        String original = java.nio.file.Files.readString(path);
+        int[] level = {10};
+        float[] exp = {0.5f};
+        boolean[] permitted = {false};
+        var player = (org.bukkit.entity.Player) java.lang.reflect.Proxy.newProxyInstance(
+                org.bukkit.entity.Player.class.getClassLoader(), new Class<?>[]{org.bukkit.entity.Player.class},
+                (proxy, method, args) -> switch (method.getName()) {
+                    case "getLevel" -> level[0];
+                    case "getExp" -> exp[0];
+                    case "setLevel" -> { level[0] = (int) args[0]; yield null; }
+                    case "setExp" -> { exp[0] = (float) args[0]; yield null; }
+                    case "setTotalExperience" -> null;
+                    case "hasPermission" -> permitted[0];
+                    default -> throw new UnsupportedOperationException(method.getName());
+                });
+        try {
+            var config = new org.bukkit.configuration.file.YamlConfiguration();
+            config.set("tiers.cobble.2.permission", "test.tier");
+            config.set("tiers.cobble.2.currency", "xp");
+            config.set("tiers.cobble.2.amount", 20);
+            config.save(path.toFile());
+            plugin.reloadAllConfigs();
+            var progression = plugin.progression();
+            check("permission".equals(progression.purchase(player, "cobble", 2, 0)), "permission denied");
+            permitted[0] = true;
+            check(progression.purchase(player, "cobble", 2, 0) == null, "XP purchase");
+            check(level[0] == 9 && Math.abs(exp[0] - 19f / 25f) < 0.001f, "XP points deducted");
+            config.set("tiers.cobble.2.currency", "xp-levels");
+            config.set("tiers.cobble.2.amount", 3);
+            config.save(path.toFile());
+            plugin.reloadAllConfigs();
+            check(progression.purchase(player, "cobble", 2, 0) == null && level[0] == 6, "XP levels deducted");
+            config.set("tiers.cobble.2.island-minimum", 10);
+            config.save(path.toFile());
+            plugin.reloadAllConfigs();
+            check("island-unavailable".equals(progression.purchase(player, "cobble", 2, 0)), "missing island placeholder blocked");
+        } finally {
+            java.nio.file.Files.writeString(path, original);
+            plugin.reloadAllConfigs();
+        }
+    }
+
+    private void verifyPlaceholders(EzGeneratorsPlugin plugin) {
+        for (String type : new String[]{"cobble", "basalt", "obsidian"}) {
+            var service = plugin.service(type);
+            check(service != null, type + " service");
+            String actual = me.clip.placeholderapi.PlaceholderAPI.setPlaceholders(
+                    (org.bukkit.OfflinePlayer) null, "%ezgenerators_" + type + "_max%");
+            check(actual.equals(String.valueOf(service.getMaxLevel())), type + " maximum placeholder");
+        }
+    }
+
+    private void verifyScopesAndDisabledTypes(EzGeneratorsPlugin plugin, org.bukkit.block.Block block) throws Exception {
+        var config = new org.bukkit.configuration.file.YamlConfiguration();
+        config.set("prison-mine-scope.bounds", java.util.List.of(java.util.Map.of("world", block.getWorld().getName())));
+        var scope = com.ezplugins.ezgenerators.scope.PrisonMineScope.fromConfig(config, getLogger(), false);
+        check(!scope.isAllowed(block), "invalid bounds fail closed");
+        var min = java.util.Map.of("x", block.getX(), "y", block.getY(), "z", block.getZ());
+        config.set("prison-mine-scope.bounds", java.util.List.of(java.util.Map.of(
+                "world", block.getWorld().getName(), "min", min, "max", min)));
+        scope = com.ezplugins.ezgenerators.scope.PrisonMineScope.fromConfig(config, getLogger(), false);
+        check(scope.isAllowed(block), "valid bounds match");
+        if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) {
+            config.set("prison-mine-scope.bounds", null);
+            config.set("prison-mine-scope.worldguard-regions", java.util.List.of("test"));
+            scope = com.ezplugins.ezgenerators.scope.PrisonMineScope.fromConfig(config, getLogger(), false);
+            check(scope.isAllowed(block), "WorldGuard region match");
+            check(!scope.isAllowed(block.getWorld().getBlockAt(20000, block.getY(), 20000)), "WorldGuard outside region");
+        }
+        var mainPath = plugin.getDataFolder().toPath().resolve("config.yml");
+        var minesPath = plugin.getDataFolder().toPath().resolve("mines.yml");
+        String main = java.nio.file.Files.readString(mainPath);
+        String mines = java.nio.file.Files.readString(minesPath);
+        try {
+            var mainConfig = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(mainPath.toFile());
+            mainConfig.set("generators.cobblestone", false);
+            mainConfig.save(mainPath.toFile());
+            var mineConfig = new org.bukkit.configuration.file.YamlConfiguration();
+            mineConfig.set("mines.profiles.test.blocks", java.util.List.of(java.util.Map.of("material", "DIAMOND_ORE", "weight", 1)));
+            mineConfig.set("mines.regions", java.util.List.of(java.util.Map.of("id", "test",
+                    "world", block.getWorld().getName(), "profile", "test")));
+            mineConfig.save(minesPath.toFile());
+            plugin.reloadAllConfigs();
+            var state = block.getState();
+            state.setType(Material.STONE);
+            Bukkit.getPluginManager().callEvent(new BlockFormEvent(block, state));
+            check(state.getType() == Material.STONE, "disabled generator ignores mine profiles");
+            mainConfig.set("generators.cobblestone", true);
+            mainConfig.save(mainPath.toFile());
+            plugin.reloadAllConfigs();
+            state.setType(Material.STONE);
+            Bukkit.getPluginManager().callEvent(new BlockFormEvent(block, state));
+            check(state.getType() == Material.DIAMOND_ORE, "mine profile applied");
+            mineConfig.set("mines.regions", java.util.List.of(java.util.Map.of("id", "bad",
+                    "world", block.getWorld().getName(), "profile", "test", "min", min)));
+            mineConfig.save(minesPath.toFile());
+            plugin.reloadAllConfigs();
+            state.setType(Material.STONE);
+            Bukkit.getPluginManager().callEvent(new BlockFormEvent(block, state));
+            check(state.getType() != Material.DIAMOND_ORE, "incomplete mine bounds do not become world wide");
+        } finally {
+            java.nio.file.Files.writeString(mainPath, main);
+            java.nio.file.Files.writeString(minesPath, mines);
+            plugin.reloadAllConfigs();
+        }
+    }
+
     // This test temporarily changes ownership.yml on a disposable test server.
     private void verifyOwnershipModes(EzGeneratorsPlugin plugin, org.bukkit.block.Block block) throws Exception {
         var path = plugin.getDataFolder().toPath().resolve("ownership.yml");

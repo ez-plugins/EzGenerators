@@ -2,4 +2,4 @@ name: EzGeneratorsSmokeTest
 version: 1.0
 main: smoke.SmokeTest
 api-version: '1.21'
-depend: [EzGenerators, Vault, EzEconomy]
+depend: [EzGenerators, Vault, EzEconomy, PlaceholderAPI]

@@ -103,7 +103,7 @@ public final class MineProfileService {
             for (Map<?, ?> entry : blockEntries) {
                 String materialName = Objects.toString(entry.get("material"), null);
                 Material material = materialName != null ? Material.matchMaterial(materialName) : null;
-                if (material == null) {
+                if (material == null || !material.isBlock() || material.isAir()) {
                     if (debugEnabled) {
                         plugin.getLogger().warning("Invalid material '" + materialName + "' in mine profile '" + profileId + "'.");
                     }
@@ -133,7 +133,15 @@ public final class MineProfileService {
                 }
                 continue;
             }
+            if (!profiles.containsKey(profileId)) {
+                plugin.getLogger().warning("Skipping mine region '" + id + "' with unknown profile.");
+                continue;
+            }
             Bounds bounds = parseBounds(entry);
+            if (bounds == null && (entry.containsKey("min") || entry.containsKey("max"))) {
+                plugin.getLogger().warning("Skipping mine region '" + id + "' with invalid bounds.");
+                continue;
+            }
             regions.add(new MineRegion(id, world, profileId, bounds));
         }
     }

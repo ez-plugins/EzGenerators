@@ -43,6 +43,7 @@ public final class CobbleGeneratorListener implements Listener {
             case OBSIDIAN -> { service = obsidian; }
             default -> { return; }
         }
+        if (service == null) return;
         Block block = event.getBlock();
         if (!scope.isAllowed(block)) return;
         var profile = mines.findProfileId(block.getLocation());
@@ -50,7 +51,6 @@ public final class CobbleGeneratorListener implements Listener {
             event.getNewState().setType(mines.chooseMaterial(profile.get()));
             return;
         }
-        if (service == null) return;
         String type = material == Material.BASALT ? "basalt" : material == Material.OBSIDIAN ? "obsidian" : "cobble";
         int level = plugin.ownership().level(block, type);
         event.getNewState().setType(service.chooseMaterial(level));

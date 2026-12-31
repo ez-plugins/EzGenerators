@@ -222,7 +222,7 @@ public abstract class AbstractGeneratorUpgradeService implements GeneratorUpgrad
 
     private void parseMaterialEntry(List<WeightedMaterial> materials, int levelIndex, String key, Object rawValue) {
         Material material = Material.matchMaterial(key);
-        if (material == null) {
+        if (material == null || !material.isBlock() || material.isAir()) {
             getLogger().warning(capitalizeUpgradeName() + " level " + (levelIndex + 1)
                     + " references unknown material '" + key + "'.");
             return;
