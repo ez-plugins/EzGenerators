@@ -7,7 +7,7 @@ permalink: /
 
 # EzGenerators
 
-EzGenerators is a standalone Paper plugin for configurable Minecraft generator upgrades. It gives server owners control over weighted block outcomes, player progression, ownership and upgrade menus.
+EzGenerators is a standalone Bukkit, Spigot, Paper and Purpur plugin for configurable Minecraft generator upgrades. It gives server owners control over weighted block outcomes, player progression, ownership and upgrade menus.
 
 ## Highlights
 
