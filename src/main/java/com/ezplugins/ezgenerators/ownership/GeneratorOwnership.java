@@ -110,7 +110,8 @@ public final class GeneratorOwnership {
         Player nearest = null;
         double distance = Double.POSITIVE_INFINITY;
         Location center = block.getLocation().add(0.5, 0.5, 0.5);
-        for (Player player : block.getWorld().getNearbyPlayers(center, radius, verticalRadius, radius)) {
+        for (var entity : block.getWorld().getNearbyEntities(center, radius, verticalRadius, radius)) {
+            if (!(entity instanceof Player player)) continue;
             if (mode == Mode.HIGHEST_NEARBY_PLAYER) {
                 highest = Math.max(highest, playerLevel(player, type));
             } else {

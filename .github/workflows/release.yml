@@ -137,9 +137,15 @@ jobs:
           version-type: release
           files: release-bundle/EzGenerators-${{ needs.release.outputs.version }}.jar
           changelog-file: release-bundle/release-notes.md
-          game-versions: ${{ vars.MODRINTH_GAME_VERSIONS || '26.4.1' }}
-          game-versions-filter: release
-          loaders: paper
+          game-versions: |
+            >=1.21 <1.22
+            >=26 <27
+          game-version-filter: releases
+          loaders: |
+            bukkit
+            spigot
+            paper
+            purpur
 
   discord:
     needs: release
