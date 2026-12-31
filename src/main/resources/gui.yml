@@ -1,0 +1,35 @@
+# Inventory sizes must be multiples of 9, from 9 to 54.
+# Omit titles, names or lore to use the selected language.
+# Text supports & color codes and the placeholders documented in docs/gui.md.
+main:
+  size: 27
+  # title: "&2Generator Upgrades"
+  entries:
+    cobble: {slot: 11, material: COBBLESTONE}
+    basalt: {slot: 13, material: BASALT}
+    obsidian: {slot: 15, material: OBSIDIAN}
+levels:
+  # 0 chooses a size automatically.
+  size: 0
+  # slots: [10, 11, 12, 13, 14, 15, 16]
+  # titles: {cobble: "&eCobble Levels"}
+  icons: {cobble: COBBLESTONE, basalt: BASALT, obsidian: OBSIDIAN}
+  # name: "&6Level &e{level}"
+  # lore:
+  #   current: ["&aCurrent level", "&7Cost: {cost}"]
+  #   unlocked: ["&bUnlocked"]
+  #   next: ["&eClick to upgrade", "&7Cost: {cost}"]
+  #   locked: ["&8Locked"]
+  # overrides:
+  #   cobble:
+  #     2: {material: IRON_ORE, name: "&fIron tier"}
+  navigation:
+    back: {material: ARROW}
+    previous: {material: ARROW}
+    next: {material: ARROW}
+    # Slots default to the last, third-last and second-last positions.
+    # back: {slot: 53, material: ARROW}
+filler:
+  enabled: false
+  material: GRAY_STAINED_GLASS_PANE
+  name: " "

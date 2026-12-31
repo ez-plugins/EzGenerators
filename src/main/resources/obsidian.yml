@@ -1,0 +1,20 @@
+# Obsidian generator upgrade configuration
+levels:
+  - cost: 0.0
+    blocks:
+      OBSIDIAN: 1.0
+  - cost: 15000.0
+    blocks:
+      OBSIDIAN: 0.8
+      CRYING_OBSIDIAN: 0.2
+  - cost: 50000.0
+    blocks:
+      OBSIDIAN: 0.6
+      CRYING_OBSIDIAN: 0.25
+      ANCIENT_DEBRIS: 0.15
+  - cost: 125000.0
+    blocks:
+      OBSIDIAN: 0.5
+      CRYING_OBSIDIAN: 0.25
+      NETHERITE_BLOCK: 0.15
+      ANCIENT_DEBRIS: 0.1

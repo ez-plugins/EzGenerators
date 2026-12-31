@@ -1,0 +1,32 @@
+debug: false
+
+# Limit generator upgrades to specific prison mine scopes.
+prison-mine-scope:
+  # List of allowed worlds. Leave empty to allow all worlds.
+  worlds: []
+  # WorldGuard region IDs allowed for generator upgrades (requires WorldGuard).
+  worldguard-regions: []
+  # Optional cuboid bounds for allowing generator upgrades without WorldGuard.
+  # bounds:
+  #   - world: world
+  #     min:
+  #       x: 0
+  #       y: 0
+  #       z: 0
+  #     max:
+  #       x: 100
+  #       y: 255
+  #       z: 100
+
+# Enable or disable specific generator types. Set to false to disable that generator.
+generators:
+  cobblestone: true
+  basalt: true
+  obsidian: true
+
+# SQLite stores levels in generators.db. Legacy mysql.enabled remains supported.
+storage:
+  type: file
+
+# en_US, de_DE, es_ES, fr_FR, pt_BR or auto (client locale)
+language: en_US

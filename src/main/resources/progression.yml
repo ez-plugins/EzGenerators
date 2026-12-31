@@ -1,0 +1,20 @@
+# Permissions are checked for every tier up to the purchased level.
+# Missing permissions leave a tier unrestricted. Level 1 is always available.
+# Existing cost values default to Vault money. Override individual tiers here.
+# When enabled, consecutive explicitly permitted tiers are granted automatically.
+# Revoking permission removes access to that tier and higher tiers.
+permission-grants-tiers: false
+island:
+  # PlaceholderAPI numeric placeholder. BentoBox Level example for BSkyBlock
+  # %Level_bskyblock_island_level_raw%
+  placeholder: ""
+tiers: {}
+# Example
+# tiers:
+#   cobble:
+#     2:
+#       permission: ezgenerators.tier.cobble.2
+#       currency: xp
+#       amount: 100
+#       island-minimum: 50
+# Currency values are money, xp (points), xp-levels, or none.

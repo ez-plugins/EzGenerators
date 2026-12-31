@@ -1,0 +1,9 @@
+# MySQL storage options for player generator levels
+mysql:
+  enabled: false
+  host: localhost
+  port: 3306
+  database: ezgenerators
+  user: root
+  password: ''
+  table: player_generators

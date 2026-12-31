@@ -1,0 +1,168 @@
+name: Stable Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Stable tag, for example v1.0.1
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release source
+        id: meta
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a stable tag such as v1.0.1" >&2
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            git checkout --detach "refs/tags/$TAG"
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Extract and validate changelog
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-bundle"
+          python3 tools/release_notes.py "$VERSION" --check-pom --output "$RUNNER_TEMP/release-bundle/release-notes.md"
+          cat "$RUNNER_TEMP/release-bundle/release-notes.md"
+
+      - name: Test release
+        run: |
+          python3 -m unittest discover -s tools/tests -v
+          mvn -B -ntp clean verify
+
+      - name: Package release assets
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          cp "target/EzGenerators-$VERSION.jar" "$RUNNER_TEMP/release-bundle/"
+          cd "$RUNNER_TEMP/release-bundle"
+          sha256sum "EzGenerators-$VERSION.jar" > "EzGenerators-$VERSION.jar.sha256"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: ${{ runner.temp }}/release-bundle/
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          COMMIT: ${{ steps.meta.outputs.commit }}
+          TAG_EXISTS: ${{ steps.meta.outputs.exists }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; refusing to overwrite it." >&2
+            exit 1
+          fi
+          args=()
+          remote=$(git ls-remote --tags origin "refs/tags/$TAG")
+          if [[ "$TAG_EXISTS" == "true" ]]; then
+            if [[ -z "$remote" ]]; then
+              echo "Release tag was removed remotely." >&2
+              exit 1
+            fi
+            git fetch --quiet origin "refs/tags/$TAG"
+            if [[ "$(git rev-parse 'FETCH_HEAD^{commit}')" != "$COMMIT" ]]; then
+              echo "Release tag moved during the build." >&2
+              exit 1
+            fi
+            args+=(--verify-tag)
+          else
+            if [[ -n "$remote" ]]; then
+              echo "Release tag was created during the build. Rerun against the tag." >&2
+              exit 1
+            fi
+            args+=(--target "$COMMIT")
+          fi
+          dir="$RUNNER_TEMP/release-bundle"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" "${args[@]}" \
+            --title "EzGenerators $VERSION" --notes-file "$dir/release-notes.md" \
+            "$dir/EzGenerators-$VERSION.jar" "$dir/EzGenerators-$VERSION.jar.sha256"
+
+  modrinth:
+    needs: release
+    if: ${{ vars.MODRINTH_PROJECT_ID != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: release-bundle
+      - name: Publish to Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: ${{ vars.MODRINTH_PROJECT_ID }}
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          name: EzGenerators ${{ needs.release.outputs.version }}
+          version: ${{ needs.release.outputs.version }}
+          version-type: release
+          files: release-bundle/EzGenerators-${{ needs.release.outputs.version }}.jar
+          changelog-file: release-bundle/release-notes.md
+          game-versions: ${{ vars.MODRINTH_GAME_VERSIONS || '26.4.1' }}
+          game-versions-filter: release
+          loaders: paper
+
+  discord:
+    needs: release
+    if: ${{ vars.ENABLE_DISCORD_RELEASES == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: release-bundle
+      - name: Notify Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_RELEASE_WEBHOOK }}
+          TAG: ${{ needs.release.outputs.tag }}
+          VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          : "${WEBHOOK:?Set DISCORD_RELEASE_WEBHOOK}"
+          NOTES=$(python3 -c 'from pathlib import Path; print(Path("release-bundle/release-notes.md").read_text()[:3800])')
+          URL="https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG"
+          jq -n --arg version "$VERSION" --arg url "$URL" --arg notes "$NOTES" \
+            '{allowed_mentions:{parse:[]},embeds:[{title:("EzGenerators " + $version),url:$url,description:$notes}]}' > payload.json
+          curl --fail --silent --show-error -H "Content-Type: application/json" --data-binary @payload.json "$WEBHOOK"

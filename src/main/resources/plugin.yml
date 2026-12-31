@@ -1,0 +1,44 @@
+name: EzGenerators
+version: ${project.version}
+main: com.ezplugins.ezgenerators.EzGeneratorsPlugin
+author: EzPlugins
+description: Standalone configurable generators and upgrades.
+api-version: 1.21
+
+softdepend: [Vault, EzEconomy, WorldGuard, PlaceholderAPI]
+
+
+commands:
+  generator:
+    description: Open the generator upgrade menu or view generator levels
+    usage: |
+      /generator
+      /generator levels [cobble|basalt|obsidian]
+      /generator reload
+      /generator claim|unclaim|owner
+    permission: ezgenerators.command.generator
+    permission-message: You do not have permission to use this command.
+  generators:
+    description: Administer EzGenerators
+    usage: /generators help
+
+permissions:
+  ezgenerators.command.generator:
+    default: true
+  ezgenerators.command.reload:
+    default: op
+  ezgenerators.command.claim:
+    description: Claim and inspect generator blocks
+    default: op
+  ezgenerators.command.claim.admin:
+    description: Release other players' generator claims
+    default: op
+  ezgenerators.admin.inspect:
+    description: Inspect player generator levels
+    default: op
+  ezgenerators.admin.modify:
+    description: Change player generator levels
+    default: op
+  ezgenerators.admin.validate:
+    description: Validate generator configuration
+    default: op

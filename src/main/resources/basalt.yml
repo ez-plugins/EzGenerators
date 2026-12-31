@@ -1,0 +1,21 @@
+# Basalt generator upgrade configuration
+levels:
+  - cost: 0.0
+    blocks:
+      BASALT: 1.0
+  - cost: 5000.0
+    blocks:
+      BASALT: 0.7
+      BLACKSTONE: 0.25
+      COAL_ORE: 0.05
+  - cost: 20000.0
+    blocks:
+      BASALT: 0.6
+      BLACKSTONE: 0.3
+      ANCIENT_DEBRIS: 0.1
+  - cost: 60000.0
+    blocks:
+      BASALT: 0.5
+      BLACKSTONE: 0.35
+      ANCIENT_DEBRIS: 0.15
+      GOLD_ORE: 0.05

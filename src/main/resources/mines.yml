@@ -1,0 +1,41 @@
+mines:
+  profiles:
+    starter:
+      blocks:
+        - material: STONE
+          weight: 65
+        - material: COAL_ORE
+          weight: 20
+        - material: IRON_ORE
+          weight: 10
+        - material: GOLD_ORE
+          weight: 5
+    deep:
+      blocks:
+        - material: STONE
+          weight: 50
+        - material: IRON_ORE
+          weight: 20
+        - material: GOLD_ORE
+          weight: 15
+        - material: REDSTONE_ORE
+          weight: 10
+        - material: DIAMOND_ORE
+          weight: 5
+    nether:
+      blocks:
+        - material: NETHERRACK
+          weight: 70
+        - material: NETHER_QUARTZ_ORE
+          weight: 20
+        - material: NETHER_GOLD_ORE
+          weight: 10
+  # Regions are opt-in. The first matching region wins.
+  regions: []
+  # Example
+  # regions:
+  #   - id: starter-mine
+  #     world: world
+  #     profile: starter
+  #     min: {x: -50, y: 40, z: -50}
+  #     max: {x: 50, y: 80, z: 50}

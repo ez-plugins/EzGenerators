@@ -1,0 +1,36 @@
+# EzGenerators
+
+Standalone Minecraft generator upgrades for Paper servers. Configure weighted block outcomes, player upgrades, and optional mine regions.
+
+[Documentation](https://ez-plugins.github.io/EzGenerators/) · [Source and issues](https://github.com/ez-plugins/EzGenerators)
+
+## Installation
+
+1. Build with Java 21+ and Maven 3.8+ using `mvn clean package`.
+2. Copy `target/EzGenerators-1.0.1.jar` into the server's `plugins/` directory.
+3. Start the server and edit the generated files in `plugins/EzGenerators/`.
+4. Run `/generators reload` after editing generator configuration.
+
+Paper 26.4.1 is the tested server target. Run it with Java 25. Other server versions and Folia are unverified.
+
+## Economy
+
+Paid upgrades require Vault and a registered economy provider such as EzEconomy. Without a provider, free upgrades remain available and paid upgrades are blocked.
+
+## Commands
+
+| Command | Permission |
+| --- | --- |
+| `/generator` | `ezgenerators.command.generator` |
+| `/generator levels [type]` | `ezgenerators.command.generator` |
+| `/generators reload` | `ezgenerators.command.reload` |
+
+## Releases
+
+Stable releases use version tags and [CHANGELOG.md](CHANGELOG.md). See the [release guide](docs/releases.md) for publishing and optional Modrinth and Discord setup.
+
+## Development
+
+Run `mvn clean verify` for tests and packaging. See [the developer guide](docs/development.md) for the service API and compatibility notes.
+
+Licensed under the [MIT License](LICENSE).

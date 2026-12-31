@@ -1,0 +1,15 @@
+# Modes: OWNER, NEAREST_PLAYER, HIGHEST_NEARBY_PLAYER, REGION, SHARED
+# The default preserves existing servers' nearby-highest behavior.
+mode: HIGHEST_NEARBY_PLAYER
+# Search box half-width and half-height for nearby modes, in blocks.
+radius: 5
+vertical-radius: 2
+shared-levels: {cobble: 1, basalt: 1, obsidian: 1}
+# REGION uses the first matching cuboid in configuration order.
+regions: {}
+# regions:
+#   quarry:
+#     world: world
+#     min: {x: 0, y: 0, z: 0}
+#     max: {x: 100, y: 80, z: 100}
+#     levels: {cobble: 3, basalt: 2, obsidian: 1}
