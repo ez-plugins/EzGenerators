@@ -1,3 +1,11 @@
+---
+title: "Configurable Menus"
+layout: default
+nav_order: 1
+permalink: /gui/
+parent: "Configuration Reference"
+---
+
 # Configurable menus
 
 Edit `plugins/EzGenerators/gui.yml` and run `/generators reload`. Existing servers receive the default file on startup. Unspecified text uses the configured language.

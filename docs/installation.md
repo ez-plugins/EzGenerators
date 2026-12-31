@@ -1,3 +1,10 @@
+---
+title: "Getting Started"
+layout: default
+nav_order: 2
+permalink: /installation/
+---
+
 # Installation
 
 Use Paper 26.4.1 with Java 25. Build the jar with `mvn clean package` using JDK 21 or newer, then copy `target/EzGenerators-1.0.1.jar` into `plugins/`. Restart the server.

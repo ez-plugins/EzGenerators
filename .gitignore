@@ -5,3 +5,9 @@ site/
 *.log
 __pycache__/
 *.pyc
+
+_site/
+.jekyll-cache/
+.sass-cache/
+.bundle/
+**/Gemfile.lock

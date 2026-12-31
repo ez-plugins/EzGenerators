@@ -1,3 +1,11 @@
+---
+title: "Developer Guide"
+layout: default
+nav_order: 9
+permalink: /development/
+has_children: true
+---
+
 # Development
 
 Build with `mvn clean verify`. The Paper API and Vault API are provided dependencies. The release jar includes the MySQL JDBC driver.
@@ -15,3 +23,7 @@ Unrelated block formation events exit immediately. Weighted tables are prepared 
 ## Verification
 
 Run the unit tests and start an isolated Paper server with the packaged jar. Check startup, reload, menus, block formation, purchases, persistence across restart, and optional economy and WorldGuard integrations.
+
+## Documentation
+
+From `docs/`, install Ruby and Bundler, run `bundle install`, then `bundle exec jekyll serve --baseurl /EzGenerators`. Open the local URL printed by Jekyll. Pages builds also run on documentation pull requests.

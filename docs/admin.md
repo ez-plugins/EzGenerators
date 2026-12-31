@@ -1,3 +1,11 @@
+---
+title: "Administration"
+layout: default
+nav_order: 1
+permalink: /admin/
+parent: "Operations & Troubleshooting"
+---
+
 # Administration
 
 Run these commands from the console or as an authorized player.
