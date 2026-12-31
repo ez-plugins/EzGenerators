@@ -8,10 +8,10 @@ These files contain the full descriptions for Modrinth, Hangar and SpigotMC.
 | Hangar | hangar.md |
 | SpigotMC | spigot.bbcode |
 
-The descriptions embed assets/cobble-tiers.gif from the repository's main branch. Merge asset changes before publishing descriptions that reference them. The animation illustrates the first three bundled cobblestone tiers, with weights normalized to percentages. It is not a recording of the in-game menu.
+The descriptions embed assets/gameplay.gif from the repository. Publish the asset before updating the listings. A commit-pinned raw GitHub URL can be used while a pull request is awaiting merge.
 
-To regenerate the animation on Linux, install Pillow and PyYAML, then run:
+The frames in frames/ were captured in Minecraft 26.4.1 on a local Paper server running EzGenerators. The preview shows the showcase area and the actual generator menu and tier screens. Windows title bars are cropped from the GIF.
 
-    python3 listings/tools/render_tiers.py
+To rebuild the GIF, install Pillow and run
 
-The renderer reads src/main/resources/cobblestone.yml. It uses DejaVu Sans fonts.
+    python3 listings/tools/render_gameplay.py

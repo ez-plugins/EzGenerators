@@ -15,11 +15,11 @@ Give players upgradeable cobblestone, basalt and obsidian generators on a Paper 
 - **Localization:** Bundled English, German, Spanish, French and Brazilian Portuguese messages, with editable translations.
 - **PlaceholderAPI:** Expose purchased and accessible tiers, maximum tiers and next-tier costs.
 
-## See tier weights in action
+## Gameplay preview
 
-![Illustration of the first three default cobblestone tiers](https://raw.githubusercontent.com/ez-plugins/EzGenerators/main/listings/assets/cobble-tiers.gif)
+![Minecraft gameplay showing the generator menu and tier screens](https://raw.githubusercontent.com/ez-plugins/EzGenerators/main/listings/assets/gameplay.gif)
 
-This illustration uses the bundled cobblestone weights. Each block outcome is selected randomly from the configured weights.
+Recorded in Minecraft 26.4.1 on a local Paper server. Open the menu to inspect the cobblestone, basalt and obsidian tiers.
 
 ## Getting started
 
