@@ -56,7 +56,9 @@ public final class AdminCommands {
                 id = parsed;
                 name = parsed.toString();
             } else {
-                var cached = Bukkit.getOfflinePlayerIfCached(args[1]);
+                var cached = java.util.Arrays.stream(Bukkit.getOfflinePlayers())
+                        .filter(player -> args[1].equalsIgnoreCase(player.getName()))
+                        .findFirst().orElse(null);
                 if (cached == null || (!cached.hasPlayedBefore() && !cached.isOnline())) {
                     message(sender, "admin-player-unknown");
                     return;
