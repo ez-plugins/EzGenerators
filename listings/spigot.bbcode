@@ -1,0 +1,50 @@
+[CENTER][B][SIZE=6]EzGenerators[/SIZE][/B]
+Upgradeable block generators for Paper servers[/CENTER]
+
+[HR][/HR]
+[SIZE=5][B]What is EzGenerators?[/B][/SIZE]
+
+Give players upgradeable cobblestone, basalt and obsidian generators. Configure block weights per tier, then let players unlock tiers through the in-game menu. EzGenerators runs standalone and does not require a Skyblock core.
+
+[SIZE=5][B]Features[/B][/SIZE]
+[LIST]
+[*][B]Weighted block tables:[/B] Define materials and relative weights per tier.
+[*][B]Upgrade menu:[/B] Open /generator to browse types, costs and levels. Customize layouts, icons and text in gui.yml.
+[*][B]Flexible progression:[/B] Configure permissions, Vault money, XP points, XP levels or free upgrades. Optional PlaceholderAPI island level requirements can gate purchases.
+[*][B]Generator ownership:[/B] Choose nearby-player, claimed-block, region or shared levels. Claims apply to individual block coordinates.
+[*][B]Mine scopes:[/B] Configure mine profiles and restrict generation by world, cuboid or WorldGuard region.
+[*][B]Storage:[/B] Choose file, SQLite or MySQL storage for player tiers. Restart after changing storage and back up data first.
+[*][B]Localization:[/B] Bundled English, German, Spanish, French and Brazilian Portuguese messages.
+[*][B]PlaceholderAPI:[/B] Display purchased and accessible tiers, maximum tiers and next-tier costs.
+[/LIST]
+
+[SIZE=5][B]Gameplay preview[/B][/SIZE]
+[CENTER][IMG]https://raw.githubusercontent.com/ez-plugins/EzGenerators/65334edc13d9813c355fa1d0bb71c20e806622f5/listings/assets/gameplay.gif[/IMG][/CENTER]
+This illustration uses the bundled cobblestone weights. Each outcome is selected randomly from the configured weights.
+
+[SIZE=5][B]Getting started[/B][/SIZE]
+[LIST=1]
+[*]Install the plugin JAR in your server's plugins folder and start the server.
+[*]Open /generator to browse the upgrade menu.
+[*]Edit cobblestone.yml, basalt.yml and obsidian.yml in plugins/EzGenerators/.
+[*]Run /generators reload to apply configuration changes. Restart for storage changes.
+[/LIST]
+
+Money upgrades require Vault and a registered economy provider such as EzEconomy. Without one, paid money upgrades are blocked. Free upgrades remain available. PlaceholderAPI and WorldGuard are optional.
+
+[SIZE=5][B]Commands[/B][/SIZE]
+[LIST]
+[*]/generator: Open the upgrade menu
+[*]/generator levels [type]: View configured levels
+[*]/generator claim, unclaim, owner: Manage or inspect a block claim
+[*]/generators inspect <player> [type]: Inspect player tiers
+[*]/generators set, grant, reset: Modify player tiers
+[*]/generators validate: Check configuration
+[*]/generators reload: Reload configuration
+[/LIST]
+Administrative actions require permissions. See the [URL=https://ez-plugins.github.io/EzGenerators/permissions/]permissions guide[/URL].
+
+[SIZE=5][B]Compatibility and support[/B][/SIZE]
+Paper 26.4.1 with Java 25 is the tested server target. Other server versions and Folia are unverified.
+
+[URL=https://ez-plugins.github.io/EzGenerators/]Documentation[/URL] | [URL=https://ez-plugins.github.io/EzGenerators/configuration/]Configuration guide[/URL] | [URL=https://github.com/ez-plugins/EzGenerators]Source and issues[/URL]
