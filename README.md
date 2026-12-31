@@ -1,5 +1,7 @@
 # EzGenerators
 
+![EzGenerators plugin icon](branding/ezgenerators-256.png)
+
 Standalone Minecraft generator upgrades for Paper servers. Configure weighted block outcomes, player upgrades, and optional mine regions.
 
 [Documentation](https://ez-plugins.github.io/EzGenerators/) · [Source and issues](https://github.com/ez-plugins/EzGenerators)
