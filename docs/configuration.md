@@ -1,3 +1,11 @@
+---
+title: "Configuration Reference"
+layout: default
+nav_order: 7
+permalink: /configuration/
+has_children: true
+---
+
 # Configuration
 
 ## Generator levels
@@ -55,4 +63,4 @@ mines:
 
 Player levels default to `player-generators.yml`. Enable MySQL in `mysql.yml` and configure its connection details to use a database. Restart after changing storage. Database failures prevent upgrades until player data loads successfully. Back up the database separately.
 
-See [progression and integrations](progression.md) for storage, permissions, localization and purchase options.
+See [progression and integrations]({{ '/progression/' | relative_url }}) for storage, permissions, localization and purchase options.

@@ -1,3 +1,11 @@
+---
+title: "Generator Ownership"
+layout: default
+nav_order: 3
+permalink: /ownership/
+parent: "Configuration Reference"
+---
+
 # Generator ownership
 
 Configure `plugins/EzGenerators/ownership.yml` and run `/generators reload`. Ownership determines which player's tier or fixed level supplies the weighted block table for each formation event. Existing mine profiles in `mines.yml` take precedence, and scope restrictions still apply.

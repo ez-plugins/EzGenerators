@@ -1,3 +1,11 @@
+---
+title: "Releases"
+layout: default
+nav_order: 2
+permalink: /releases/
+parent: "Developer Guide"
+---
+
 # Releases
 
 The stable release workflow publishes a GitHub Release from a `vX.Y.Z` tag. The release includes the shaded JAR, a SHA-256 checksum and the matching changelog section.
