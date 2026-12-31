@@ -2,7 +2,7 @@
 
 ## What is EzGenerators?
 
-Give players upgradeable cobblestone, basalt and obsidian generators on a Paper server. Configure the block weights for each tier, then let players unlock tiers through the in-game menu. EzGenerators runs standalone and does not require a Skyblock core.
+Give players upgradeable cobblestone, basalt and obsidian generators on Bukkit, Spigot, Paper or Purpur. Configure the block weights for each tier, then let players unlock tiers through the in-game menu. EzGenerators runs standalone and does not require a Skyblock core.
 
 ## Features
 
@@ -46,6 +46,6 @@ Administrative actions require permissions. See the [permissions guide](https://
 
 ## Compatibility and support
 
-Paper 26.4.1 with Java 25 is the tested server target. Other server versions and Folia are unverified.
+Targets Minecraft 1.21.x and 26.x on Bukkit, Spigot, Paper and Purpur. Paper 26.4.1 was tested with Java 25. Folia is unsupported.
 
 [Documentation](https://ez-plugins.github.io/EzGenerators/) | [Configuration guide](https://ez-plugins.github.io/EzGenerators/configuration/) | [Source and issues](https://github.com/ez-plugins/EzGenerators)

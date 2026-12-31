@@ -2,18 +2,18 @@
 
 ![EzGenerators plugin icon](branding/ezgenerators-256.png)
 
-Standalone Minecraft generator upgrades for Paper servers. Configure weighted block outcomes, player upgrades, and optional mine regions.
+Standalone Minecraft generator upgrades for Bukkit, Spigot, Paper and Purpur servers. Configure weighted block outcomes, player upgrades, and optional mine regions.
 
 [Documentation](https://ez-plugins.github.io/EzGenerators/) · [Source and issues](https://github.com/ez-plugins/EzGenerators)
 
 ## Installation
 
 1. Build with Java 25 and Maven 3.8+ using `mvn clean package`.
-2. Copy `target/EzGenerators-1.0.2.jar` into the server's `plugins/` directory.
+2. Copy `target/EzGenerators-1.0.3.jar` into the server's `plugins/` directory.
 3. Start the server and edit the generated files in `plugins/EzGenerators/`.
 4. Run `/generators reload` after editing generator configuration.
 
-Paper 26.4.1 is the tested server target. Run it with Java 25. Other server versions and Folia are unverified.
+The plugin targets Minecraft 1.21.x and 26.x. Paper 26.4.1 was tested with Java 25. Use the Java version required by your server. Folia is unsupported.
 
 ## Economy
 

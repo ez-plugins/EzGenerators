@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.ezplugins</groupId>
   <artifactId>ezgenerators</artifactId>
-  <version>1.0.2</version>
+  <version>1.0.3</version>
   <name>EzGenerators</name>
   <description>Standalone configurable Minecraft generators.</description>
   <url>https://github.com/ez-plugins/EzGenerators</url>

@@ -6,6 +6,17 @@ All notable changes to EzGenerators are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.3]
+
+### Changed
+
+- Build against the Spigot 1.21.1 API to support Bukkit, Spigot, Paper and Purpur server environments.
+- Publish Modrinth release metadata for Minecraft 1.21.x and 26.x.
+
+### Fixed
+
+- Replace Paper-only nearby-player and offline-player lookup calls with Bukkit API equivalents.
+
 ## [1.0.2]
 
 ### Added

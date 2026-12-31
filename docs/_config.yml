@@ -3,7 +3,7 @@ remote_theme: just-the-docs/just-the-docs
 title: EzGenerators
 description: >-
   Standalone Minecraft generator upgrades with configurable progression,
-  ownership, menus, and economy integrations for Paper servers.
+  ownership, menus, and economy integrations for Minecraft servers.
 
 url: "https://ez-plugins.github.io"
 baseurl: "/EzGenerators"
