@@ -16,9 +16,11 @@ The stable release workflow publishes a GitHub Release from a `vX.Y.Z` tag. The 
 2. Move the relevant entries from `## [Unreleased]` into a new `## [X.Y.Z]` section in `CHANGELOG.md`.
 3. Run `mvn clean verify` and `python3 -m unittest discover -s tools/tests`.
 4. Check the notes with `python3 tools/release_notes.py X.Y.Z --check-pom --output /tmp/release-notes.md`.
-5. Commit the changes and push the matching tag, such as `v1.0.1`.
+5. Commit and merge the changes into `main`.
 
-The workflow also supports manual dispatch with a stable tag. An existing tag is checked out. If the tag does not exist, the selected branch commit is released and the tag is created after the build passes. Existing releases are never overwritten.
+To publish manually, open Actions, select Stable Release and choose Run workflow on `main`. Enter `1.0.2` for the version. The workflow also accepts `v1.0.2`. It validates the version against `pom.xml` and the changelog, runs tests, then creates the `v1.0.2` tag and GitHub Release from the selected commit. No tag needs to be pushed beforehand. If the tag already exists, the workflow uses its commit. Existing releases are never overwritten.
+
+Pushing a stable `vX.Y.Z` tag also triggers the workflow.
 
 ## Optional publishing
 
