@@ -6,6 +6,18 @@ All notable changes to EzGenerators are recorded here. The format follows
 
 ## [Unreleased]
 
+## [1.0.2]
+
+### Added
+
+- Platform descriptions for Modrinth, Hangar and SpigotMC, with a reproducible gameplay GIF captured on Minecraft 26.4.1.
+- New EzGenerators artwork and platform icon exports.
+
+### Changed
+
+- Refresh GitHub Pages styling and navigation to match the EzRTP documentation.
+- Update listing guidance and installation examples for the standalone Paper plugin.
+
 ## [1.0.1]
 
 ### Added
