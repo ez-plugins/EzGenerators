@@ -9,7 +9,7 @@ Standalone Minecraft generator upgrades for Paper servers. Configure weighted bl
 ## Installation
 
 1. Build with Java 21+ and Maven 3.8+ using `mvn clean package`.
-2. Copy `target/EzGenerators-1.0.1.jar` into the server's `plugins/` directory.
+2. Copy `target/EzGenerators-1.0.2.jar` into the server's `plugins/` directory.
 3. Start the server and edit the generated files in `plugins/EzGenerators/`.
 4. Run `/generators reload` after editing generator configuration.
 
