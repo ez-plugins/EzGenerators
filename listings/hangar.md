@@ -17,7 +17,7 @@ Give players upgradeable cobblestone, basalt and obsidian generators on a Paper 
 
 ## Gameplay preview
 
-![Minecraft gameplay showing the generator menu and tier screens](https://raw.githubusercontent.com/ez-plugins/EzGenerators/main/listings/assets/gameplay.gif)
+![Minecraft gameplay showing the generator menu and tier screens](https://raw.githubusercontent.com/ez-plugins/EzGenerators/65334edc13d9813c355fa1d0bb71c20e806622f5/listings/assets/gameplay.gif)
 
 Recorded in Minecraft 26.4.1 on a local Paper server. Open the menu to inspect the cobblestone, basalt and obsidian tiers.
 
